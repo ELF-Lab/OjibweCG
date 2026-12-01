@@ -383,6 +383,7 @@ SETCHILD REPEAT (InclObj)
     IF (NEGATE -1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD obj INCL_PRON
+        IF (NOT 0 REL_LABEL)
         (p (InclObj));
 
 SETCHILD (InclObj) IF (NONE c obj) (NEGATE -1** (Incl) BARRIER CB LINK NONE p (*)) TO (1**A (Incl) BARRIER CB LINK NONE p (*)); ADD obj (Incl) IF (NOT 0 REL_LABEL) (p (InclObj)) ;

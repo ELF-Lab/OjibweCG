@@ -99,7 +99,7 @@ SET COORDINATOR = COORD_WITH_COMMA - (Oxford) ;
 
 SET NOMINAL = NA_NAD OR NI_NID ;
 SET VERB = (VTA) OR (VAI) OR (VTI) OR (VII) OR (VAIPL) OR (VIIPL) OR (VAIO) ;
-SET ADV = (ADVConj)  OR (ADVDisc) OR (ADVDub) OR (ADVGram) OR (ADVInter) OR (ADVLoc) OR (ADVMan) OR (ADVNeg) OR (ADVPred) OR (ADVQnt) OR (ADVTmp) OR (ADVDeg);
+SET ADV = (ADVConj) OR (ADVDisc) OR (ADVDub) OR (ADVGram) OR (ADVInter) OR (ADVLoc) OR (ADVMan) OR (ADVNeg) OR (ADVPred) OR (ADVQnt) OR (ADVTmp) OR (ADVDeg);
 SET PRON = (PRONDem) OR (PRONDub) OR (PRONIndf) OR (PRONInter) OR (PRONPret) OR (PRONSim) OR (PRONPer) ;
 SET PART = (PCEmph) OR (PCDisc) OR (PCAsp) ;
 SET PROPN = (NamePerson) OR (NamePlace) OR (NameVocative) ;
@@ -122,7 +122,8 @@ SET OBJECT = AN_OBJECT OR INAN_OBJECT OR (PRONPer);
 # TODO: update this systematically
 # CURRENT ASSUMPTION: EVERY V that isn't a RC or a VII (change to only impersonal verbs later?) is a clause boundary
 SET CB = VERB - RC - (VII) ;
-SET COORDB = VERB OR ADV OR PRON OR PROPN - PART - (PRONDem) - (Oxford);
+SET ALL_COORD = VERB OR ADV OR PRON OR PROPN;
+SET COORDB = ALL_COORD - PART - (PRONDem) - (Oxford);
 SET COORD_VERB = VERB - RC - (PREVERB);
 DELIMIT ("<,>") - (Oxford)
     IF (NEGATE -1* NOM_OR_PRON BARRIER COORDB LINK 1*x NOM_OR_PRON BARRIER COORDB)
@@ -213,9 +214,8 @@ SETPARENT OBVIATIVE_NOMINAL TO (-1 OBVIATIVE_NOMINAL); ADD conj OBVIATIVE_NOMINA
 # Side-by-side inaminates could be subject/object, so only coordinate them if it is already in a list (e.g. NID gaye NID NID)
 SETPARENT INANIMATE_NOMINAL TO (-1 INANIMATE_NOMINAL + (@conj)); ADD conj INANIMATE_NOMINAL IF (NOT 0 REL_LABEL) (p INANIMATE_NOMINAL);
 
-
-
 ADD (has_conj) NOM_OR_PRON IF (c (@conj));
+
 
 SECTION 
 ### Argument Dependency - Rules to assign Verb - Noun/Pron dependency ###
@@ -231,29 +231,18 @@ SET COORD_INAN = INANIMATE_NOMINAL + (has_conj);
 # ANIMATE 3RD PERSON SUBJECT
 
 ### Prox subjects
-SETCHILD REPEAT (3PlProxSubj)
-    TO (-1**A COORD_PROX BARRIER CB LINK NONE p (*));
-    ADD nsubj COORD_PROX
-        IF (NOT 0 REL_LABEL)
-        (p (3PlProxSubj));
 
 SETCHILD REPEAT (3PlProxSubj)
+    IF (NEGATE -1**A COORD_PROX BARRIER CB LINK NONE p (*))
     TO (1**A COORD_PROX BARRIER CB LINK NONE p (*));
     ADD nsubj COORD_PROX
         IF (NOT 0 REL_LABEL)
         (p (3PlProxSubj));
 
 ### Obv subjects
-
 SETCHILD REPEAT (3PlObvSubj) 
-    TO (-1**AX COORD_OBV BARRIER CB
-        LINK NONE p (*)) ;
-    ADD nsubj COORD_OBV
-        IF (NOT 0 REL_LABEL)
-        (p (3PlObvSubj));
-
-SETCHILD REPEAT (3PlObvSubj) 
-    TO (-1**AX COORD_OBV BARRIER CB
+    IF (NEGATE -1**A COORD_OBV BARRIER CB LINK NONE p (*))
+    TO (1**AX COORD_OBV BARRIER CB
         LINK NONE p (*)) ;
     ADD nsubj COORD_OBV
         IF (NOT 0 REL_LABEL)
@@ -262,15 +251,7 @@ SETCHILD REPEAT (3PlObvSubj)
 # A list with one obviative makes the whole arg obviative
 
 SETCHILD REPEAT (3PlObvSubj)
-    TO (-1**AX NOM_OR_PRON BARRIER CB
-        LINK cc OBVIATIVE_NOMINAL + conj
-        LINK 0x (*)
-        LINK NONE p (*)) ;
-    ADD nsubj NOM_OR_PRON
-        IF (NOT 0 REL_LABEL)
-        (p (3PlObvSubj));
-
-SETCHILD REPEAT (3PlObvSubj)
+    IF (NEGATE -1**A NOM_OR_PRON BARRIER CB LINK NONE p (*))
     TO (1**AX NOM_OR_PRON BARRIER CB
         LINK cc OBVIATIVE_NOMINAL + conj
         LINK 0x (*)
@@ -296,14 +277,8 @@ SETCHILD (AN_SUBJECT) IF (NONE c nsubj) (NEGATE -1** AN_SPECIAL_PRON BARRIER CB 
 
 # ANIMATE NON-3RD PERSON SUBJECT
 
-# niin/niinawaa + other nominals
-SETCHILD REPEAT (ExclSubj) 
-    TO (-1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD nsubj EXCL_PRON
-        IF (NOT 0 REL_LABEL)
-        (p (ExclSubj));
-
 SETCHILD REPEAT (ExclSubj)
+    IF (NEGATE -1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD nsubj EXCL_PRON
         IF (NOT 0 REL_LABEL)
@@ -311,14 +286,8 @@ SETCHILD REPEAT (ExclSubj)
 
 SETCHILD (1SgSubj) IF (NONE c nsubj) (NEGATE -1** (1Sg) BARRIER CB LINK NONE p (*)) TO (1**A (1Sg) BARRIER CB LINK NONE p (*)); ADD nsubj (1Sg) IF (NOT 0 REL_LABEL) (p (1SgSubj))  ;
 
-# giin/giinawaa + other nominals
 SETCHILD REPEAT (2PlSubj)
-    TO (-1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD nsubj 2PRON
-        IF (NOT 0 REL_LABEL)
-        (p (2PlSubj));
-
-SETCHILD REPEAT (2PlSubj)
+    IF (NEGATE -1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD nsubj 2PRON
         IF (NOT 0 REL_LABEL)
@@ -330,13 +299,8 @@ SETCHILD (2PlSubj) IF (NONE c nsubj) (NEGATE -1** (2Pl) BARRIER CB LINK NONE p (
 
 SETCHILD (ExclSubj) IF (NONE c nsubj) (NEGATE -1** (Excl) BARRIER CB LINK NONE p (*)) TO (1**A (Excl) BARRIER CB LINK NONE p (*)); ADD nsubj (Excl) IF (NOT 0 REL_LABEL) (p (ExclSubj)) ;
 
-SETCHILD REPEAT (InclSubj) 
-    TO (-1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD nsubj INCL_PRON
-        IF (NOT 0 REL_LABEL)
-        (p (InclSubj));
-
 SETCHILD REPEAT (InclSubj)
+    IF (NEGATE -1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD nsubj INCL_PRON
         IF (NOT 0 REL_LABEL)
@@ -348,42 +312,27 @@ SETCHILD (InclSubj) IF (NONE c nsubj) (NEGATE -1** (Incl) BARRIER CB LINK NONE p
 # ANIMATE 3RD PERSON OBJECT
 
 ### Prox objects
-SETCHILD REPEAT (3PlProxObj)
-    TO (-1**A COORD_PROX BARRIER CB LINK NONE p (*));
-    ADD obj COORD_PROX
-        IF (NOT 0 REL_LABEL)
-        (p (3PlProxObj));
 
 SETCHILD REPEAT (3PlProxObj)
+    IF (NEGATE -1**A COORD_PROX BARRIER CB LINK NONE p (*))
     TO (1**A COORD_PROX BARRIER CB LINK NONE p (*));
     ADD obj COORD_PROX
         IF (NOT 0 REL_LABEL)
         (p (3PlProxObj));
 
 ### Obviative objects
-SETCHILD REPEAT (3PlObvObj)
-    TO (-1**A COORD_OBV BARRIER CB LINK NONE p (*));
-    ADD obj COORD_PROX
-        IF (NOT 0 REL_LABEL)
-        (p (3PlObvObj));
 
 SETCHILD REPEAT (3PlObvObj)
+    IF (NEGATE -1**A COORD_OBV BARRIER CB LINK NONE p (*))
     TO (1**A COORD_OBV BARRIER CB LINK NONE p (*));
     ADD obj COORD_OBV
         IF (NOT 0 REL_LABEL)
         (p (3PlObvObj));
 
-SETCHILD REPEAT (3PlObvObj) 
-    TO (-1**AX NOM_OR_PRON BARRIER CB
-        LINK cc OBVIATIVE_NOMINAL + conj
-        LINK 0x (*)
-        LINK NONE p (*)) ;
-    ADD obj NOM_OR_PRON
-        IF (NOT 0 REL_LABEL)
-        (p (3PlObvObj));
 
 SETCHILD REPEAT (3PlObvObj)
-        TO (-1**AX NOM_OR_PRON BARRIER CB
+        IF (NEGATE -1**AX NOM_OR_PRON BARRIER CB LINK NONE p (*))
+        TO (1**AX NOM_OR_PRON BARRIER CB
         LINK cc OBVIATIVE_NOMINAL + conj
         LINK 0x (*)
         LINK NONE p (*)) ;
@@ -408,13 +357,8 @@ SETCHILD AN_OBJECT IF (NONE c obj) (NEGATE -1** AN_SPECIAL_PRON BARRIER CB LINK 
 
 ## ANIMATE NON-3RD PERSON OBJECT
 
-SETCHILD REPEAT (ExclObj) 
-    TO (-1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD obj EXCL_PRON
-        IF (NOT 0 REL_LABEL)
-        (p (ExclSubj));
-
 SETCHILD REPEAT (ExclObj)
+    IF (NEGATE -1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD obj EXCL_PRON
         IF (NOT 0 REL_LABEL)
@@ -422,13 +366,8 @@ SETCHILD REPEAT (ExclObj)
 
 SETCHILD (1SgObj) IF (NONE c obj) (NEGATE -1** (1Sg) BARRIER CB LINK NONE p (*)) TO (1**A (1Sg) BARRIER CB LINK NONE p (*)); ADD obj (1Sg) IF (NOT 0 REL_LABEL) (p (1SgObj))  ;
 
-SETCHILD REPEAT (2PlObj) 
-    TO (-1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD obj 2PRON
-        IF (NOT 0 REL_LABEL)
-        (p (2PlObj));
-
 SETCHILD REPEAT (2PlObj)
+    IF (NEGATE -1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD obj 2PRON
         IF (NOT 0 REL_LABEL)
@@ -440,12 +379,8 @@ SETCHILD (2PlObj) IF (NONE c obj) (NEGATE -1** (2Pl) BARRIER CB LINK NONE p (*))
 
 SETCHILD (ExclObj) IF (NONE c obj) (NEGATE -1** (Excl) BARRIER CB LINK NONE p (*)) TO (1**A (Excl) BARRIER CB LINK NONE p (*)); ADD obj (Excl) IF (NOT 0 REL_LABEL) (p (ExclObj)) ;
 
-SETCHILD REPEAT (InclObj) 
-    TO (-1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
-    ADD obj INCL_PRON
-        (p (InclObj));
-
 SETCHILD REPEAT (InclObj)
+    IF (NEGATE -1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
     ADD obj INCL_PRON
         (p (InclObj));
@@ -456,12 +391,7 @@ SETCHILD (InclObj) IF (NONE c obj) (NEGATE -1** (Incl) BARRIER CB LINK NONE p (*
 # INANIMATE SUBJECT
 
 SETCHILD REPEAT (0PlSubj)
-    TO (-1**A (has_conj) BARRIER CB LINK NONE p (*));
-    ADD nsubj COORD_INAN
-        IF (NOT 0 REL_LABEL)
-        (p (0PlSubj));
-
-SETCHILD REPEAT (0PlSubj)
+    IF (NEGATE -1**A NOM_OR_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A (has_conj) BARRIER CB LINK NONE p (*));
     ADD nsubj (has_conj)
         IF (NOT 0 REL_LABEL)
@@ -477,12 +407,7 @@ SETCHILD INAN_SUBJECT IF (NONE c nsubj) (NEGATE -1** INAN_SPECIAL_PRON BARRIER C
 ## INANIMATE OBJECT
 
 SETCHILD REPEAT (0PlObj)
-    TO (-1**A (has_conj) BARRIER CB LINK NONE p (*));
-    ADD obj (has_conj)
-        IF (NOT 0 REL_LABEL)
-        (p (0PlObj));
-
-SETCHILD REPEAT (0PlObj)
+    IF (NEGATE -1**A NOM_OR_PRON + (has_conj) BARRIER CB LINK NONE p (*))
     TO (1**A (has_conj) BARRIER CB LINK NONE p (*));
     ADD obj (has_conj)
         IF (NOT 0 REL_LABEL)
@@ -530,6 +455,32 @@ SETCHILD (0PlObj) IF (NONE c obj) (NEGATE -1** RelCl + 0PL_ARGUMENT BARRIER CB L
 
 # ANIMATE 3RD PERSON SUBJECT
 
+### Prox subjects
+SETCHILD REPEAT (3PlProxSubj)
+    TO (-1**A COORD_PROX BARRIER CB LINK NONE p (*));
+    ADD nsubj COORD_PROX
+        IF (NOT 0 REL_LABEL)
+        (p (3PlProxSubj));
+
+### Obv subjects
+
+SETCHILD REPEAT (3PlObvSubj) 
+    TO (-1**AX COORD_OBV BARRIER CB LINK NONE p (*)) ;
+    ADD nsubj COORD_OBV
+        IF (NOT 0 REL_LABEL)
+        (p (3PlObvSubj));
+
+# A list with one obviative makes the whole arg obviative
+
+SETCHILD REPEAT (3PlObvSubj)
+    TO (-1**AX NOM_OR_PRON BARRIER CB
+        LINK cc OBVIATIVE_NOMINAL + conj
+        LINK 0x (*)
+        LINK NONE p (*)) ;
+    ADD nsubj NOM_OR_PRON
+        IF (NOT 0 REL_LABEL)
+        (p (3PlObvSubj));
+
 SETCHILD (3SgProxSubj) IF (NONE c nsubj) TO (-1**A (ProxSg) OR 3PRON BARRIER CB LINK NONE p (*)); ADD nsubj (ProxSg) IF (NOT 0 REL_LABEL) (p (3SgProxSubj))  ;
 
 SETCHILD (3PlProxSubj) IF (NONE c nsubj) TO (-1**A (ProxPl) OR ("wiinawaa") BARRIER CB LINK NONE p (*)); ADD nsubj (ProxPl) IF (NOT 0 REL_LABEL) (p (3PlProxSubj))  ;
@@ -547,7 +498,21 @@ SETCHILD (AN_SUBJECT) IF (NONE c nsubj) TO (-1**A AN_SPECIAL_PRON BARRIER CB LIN
 
 # ANIMATE NON-3RD PERSON SUBJECT
 
+# niin/niinawaa + other nominals
+SETCHILD REPEAT (ExclSubj) 
+    TO (-1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD nsubj EXCL_PRON
+        IF (NOT 0 REL_LABEL)
+        (p (ExclSubj));
+
 SETCHILD (1SgSubj) IF (NONE c nsubj) TO (-1**A (1Sg) BARRIER CB LINK NONE p (*)); ADD nsubj (1Sg) IF (NOT 0 REL_LABEL) (p (1SgSubj))  ;
+
+# giin/giinawaa + other nominals
+SETCHILD REPEAT (2PlSubj)
+    TO (-1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD nsubj 2PRON
+        IF (NOT 0 REL_LABEL)
+        (p (2PlSubj));
 
 SETCHILD (2SgSubj) IF (NONE c nsubj) TO (-1**A (2Sg) BARRIER CB LINK NONE p (*)); ADD nsubj (2Sg) IF (NOT 0 REL_LABEL) (p (2SgSubj))  ;
 
@@ -555,10 +520,41 @@ SETCHILD (2PlSubj) IF (NONE c nsubj) TO (-1**A (2Pl) BARRIER CB LINK NONE p (*))
 
 SETCHILD (ExclSubj) IF (NONE c nsubj) TO (-1**A (Excl) BARRIER CB LINK NONE p (*)); ADD nsubj (Excl) IF (NOT 0 REL_LABEL) (p (ExclSubj)) ;
 
+SETCHILD REPEAT (InclSubj) 
+    TO (-1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD nsubj INCL_PRON
+        IF (NOT 0 REL_LABEL)
+        (p (InclSubj));
+
 SETCHILD (InclSubj) IF (NONE c nsubj) TO (-1**A (Incl) BARRIER CB LINK NONE p (*)); ADD nsubj (Incl) IF (NOT 0 REL_LABEL) (p (InclSubj)) ;
 
 
 # ANIMATE 3RD PERSON OBJECT
+
+### Prox objects
+SETCHILD REPEAT (3PlProxObj)
+    TO (-1**A COORD_PROX BARRIER CB LINK NONE p (*));
+    ADD obj COORD_PROX
+        IF (NOT 0 REL_LABEL)
+        (p (3PlProxObj));
+
+### Obviative objects
+SETCHILD REPEAT (3PlObvObj)
+    TO (-1**A COORD_OBV BARRIER CB LINK NONE p (*));
+    ADD obj COORD_PROX
+        IF (NOT 0 REL_LABEL)
+        (p (3PlObvObj));
+
+
+SETCHILD REPEAT (3PlObvObj) 
+    TO (-1**AX NOM_OR_PRON BARRIER CB
+        LINK cc OBVIATIVE_NOMINAL + conj
+        LINK 0x (*)
+        LINK NONE p (*)) ;
+    ADD obj NOM_OR_PRON
+        IF (NOT 0 REL_LABEL)
+        (p (3PlObvObj));
+
 
 SETCHILD (3SgProxObj) IF (NONE c obj) TO (-1**A (ProxSg) OR 3PRON BARRIER CB LINK NONE p (*)); ADD obj (ProxSg) IF (NOT 0 REL_LABEL) (p (3SgProxObj))   ;
 
@@ -577,7 +573,20 @@ SETCHILD AN_OBJECT IF (NONE c obj) TO (-1**A AN_SPECIAL_PRON BARRIER CB LINK NON
 
 ## ANIMATE NON-3RD PERSON OBJECT
 
+SETCHILD REPEAT (ExclObj) 
+    TO (-1**A EXCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD obj EXCL_PRON
+        IF (NOT 0 REL_LABEL)
+        (p (ExclSubj));
+
 SETCHILD (1SgObj) IF (NONE c obj) TO (-1**A (1Sg) BARRIER CB LINK NONE p (*)); ADD obj (1Sg) IF (NOT 0 REL_LABEL) (p (1SgObj))  ;
+
+SETCHILD REPEAT (2PlObj) 
+    TO (-1**A 2PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD obj 2PRON
+        IF (NOT 0 REL_LABEL)
+        (p (2PlObj));
+
 
 SETCHILD (2SgObj) IF (NONE c obj) TO (-1**A (2Sg) BARRIER CB LINK NONE p (*)); ADD obj (2Sg) IF (NOT 0 REL_LABEL) (p (2SgObj))  ;
 
@@ -585,10 +594,21 @@ SETCHILD (2PlObj) IF (NONE c obj) TO (-1**A (2Pl) BARRIER CB LINK NONE p (*)); A
 
 SETCHILD (ExclObj) IF (NONE c obj) TO (-1**A (Excl) BARRIER CB LINK NONE p (*)); ADD obj (Excl) IF (NOT 0 REL_LABEL) (p (ExclObj)) ;
 
+SETCHILD REPEAT (InclObj) 
+    TO (-1**A INCL_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD obj INCL_PRON
+        (p (InclObj));
+
 SETCHILD (InclObj) IF (NONE c obj) TO (-1**A (Incl) BARRIER CB LINK NONE p (*)); ADD obj (Incl) IF (NOT 0 REL_LABEL) (p (InclObj)) ;
 
 
 # INANIMATE SUBJECT
+
+SETCHILD REPEAT (0PlSubj)
+    TO (-1**A NOM_OR_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD nsubj COORD_INAN
+        IF (NOT 0 REL_LABEL)
+        (p (0PlSubj));
 
 SETCHILD (0SgSubj) IF (NONE c nsubj) TO (-1**A (Sg) BARRIER CB LINK NONE p (*)); ADD nsubj (Sg) IF (NOT 0 REL_LABEL) (p (0SgSubj)) ;
 
@@ -598,6 +618,12 @@ SETCHILD INAN_SUBJECT IF (NONE c nsubj) TO (-1**A INAN_SPECIAL_PRON BARRIER CB L
 
 
 ## INANIMATE OBJECT
+
+SETCHILD REPEAT (0PlObj)
+    TO (-1**A NOM_OR_PRON + (has_conj) BARRIER CB LINK NONE p (*));
+    ADD obj (has_conj)
+        IF (NOT 0 REL_LABEL)
+        (p (0PlObj));
 
 SETCHILD (0SgObj) IF (NONE c obj) TO (-1**A (Sg) BARRIER CB LINK NONE p (*)); ADD obj (Sg) IF (NOT 0 REL_LABEL) (p (0SgObj)) ;
 

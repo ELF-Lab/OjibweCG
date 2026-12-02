@@ -1,0 +1,25 @@
+sent_id	text	token_id	form	old_head	new_head	old_deprel	new_deprel	changed
+g30.s1	gakina gegoo banaskobagaabaawe , booshke miinan banaskobagaabaawewan .	1	gakina	3	2	dep	advmod	"head
+deprel"
+g132.s1	gichi-zaasaakwe awe mindimooyenh epiichi-jiikimigod iniw dewe'iganan miinawaa negamonid .	7	miinawaa	1	8	dep	cc	"head
+deprel"
+g132.s1	gichi-zaasaakwe awe mindimooyenh epiichi-jiikimigod iniw dewe'iganan miinawaa negamonid .	8	negamonid	1	4	dep	conj	"head
+deprel"
+g142.s2	ganabaj awiya obaabii'aan .	2	awiya	3	3	nsubj	obj	deprel
+g201.s1	dibishkoo go naa ezhichiged ozhi'aad ini bakwezhiganan ge niin ezhichigeyaan .	8	ge	4	9	dep	cc	"head
+deprel"
+g201.s1	dibishkoo go naa ezhichiged ozhi'aad ini bakwezhiganan ge niin ezhichigeyaan .	9	niin	10	7	nsubj	conj	"head
+deprel"
+g215.s1	apane ninaanaagadawenimaa noozhis waasa gaa-dazhi-gikinoo'amawind .	5	gaa-dazhi-gikinoo'amawind	2	2	obj	dep	deprel
+g244.s1	ziinzibaakwad ina , gemaa gaye doodooshaabo giwii-tagonaan gigaapiiming .	2	ina	7	7	dep	discourse	deprel
+g262.s2	waabang da-giba'igaade ozhibii'igewigamig .	3	ozhibii'igewigamig	2	1	nsubj	nsubj	head
+g389.s1	indigo gii-nishkaadizi , initaagozi .	3	,	2	4	punct	punct	head
+g389.s1	indigo gii-nishkaadizi , initaagozi .	4	initaagozi	2	2	dep	conj	deprel
+g392.s1	indayaawaanaan awe dinowa gaazhagens gaa-biigwawed .	4	gaazhagens	1	3	obj	conj	"head
+deprel"
+g393.s2	zhebaa dash gakina ningii-pakonaag , miinawaa ningii-shiiba'waag .	6	miinawaa	4	7	dep	cc	"head
+deprel"
+g393.s2	zhebaa dash gakina ningii-pakonaag , miinawaa ningii-shiiba'waag .	7	ningii-shiiba'waag	4	4	dep	conj	deprel
+g420.s1	gii-madweyaabikise gii-gashkaakwa'igaadeg iwe ishkwaandem .	4	ishkwaandem	2	1	nsubj	nsubj	head
+g451.s1	indaga niizhozid biidamawishin awe mekadewaabiigizid zenibaa .	6	zenibaa	5	3	nsubj	dep	"head
+deprel"

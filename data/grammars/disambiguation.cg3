@@ -148,6 +148,54 @@ REMOVE:no_pcp_dialect (Pcp) IF (0 (VAR:has_gaa)) ;
 REMOVE:no_gaa_dialect (PVSub/gaa) IF (0 (VAR:has_Pcp)) ;
 
 
+SECTION
+
+### PRONOUNS - Rules to handle ambiguity of pronouns ###
+
+## ANIMACY DISAMBIGUATION
+
+# For now only found demonstrative case with following noun
+SELECT:demonstrative_animacy_rule_1 (PRONDem NA) IF (1 NA_NAD) (NOT 1 NI_NID) ;
+SELECT:demonstrative_animacy_rule_2 (PRONDem NI) IF (1 NI_NID) (NOT 1 NA_NAD) ;
+
+
+### NOUNS - Rules to handle ambiguity of nouns ###
+
+## Through Demonstratives
+
+## Following noun should agree with immediately preceding demontrastive. Performed in careful mode (C), so only disambiguates if the preceding demonstrative is unambiguous.
+
+SELECT:noun_dem_rule_1 NA_NAD + (ProxSg) IF (-1C (PRONDem NA ProxSg)) ;
+
+SELECT:noun_dem_rule_2 NA_NAD + (ProxPl) IF (-1C (PRONDem NA ProxPl)) ;
+
+SELECT:noun_dem_rule_3 NA_NAD + (ObvSg) IF (-1C (PRONDem NA ObvSg)) ;
+
+SELECT:noun_dem_rule_4 NA_NAD + (ObvPl) IF (-1C (PRONDem NA ObvPl)) ;
+
+SELECT:noun_dem_rule_5 NI_NID + (Sg) IF (-1C (PRONDem NI Sg)) ;
+
+SELECT:noun_dem_rule_6 NI_NID + (Pl) IF (-1C (PRONDem NI Pl)) ;
+
+## Through verbal arguments
+
+## NUMBER DISAMBIGUATION
+
+SELECT:noun_number_rule_1 NA_NAD + (ProxSg) IF ((-1* SG_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ SG_PROX_ARGUMENT) OR (1* SG_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ SG_PROX_ARGUMENT))  ;
+
+SELECT:noun_number_rule_2 NA_NAD + (ProxPl) IF ((-1* PL_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ PL_PROX_ARGUMENT) OR (1* PL_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ PL_PROX_ARGUMENT)) ;
+
+SELECT:noun_number_rule_3 NI_NID + (Sg) IF ((-1* 0SG_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0SG_ARGUMENT) OR (1* 0SG_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0SG_ARGUMENT)) ;
+
+SELECT:noun_number_rule_4 NI_NID + (Pl) IF ((-1* 0PL_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0PL_ARGUMENT) OR (1* 0PL_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0PL_ARGUMENT)) ;
+
+## ANIMACY DISAMBIGUATION
+
+# Solve NA/NI and NAD/NID ambiguities
+SELECT:noun_animacy_rule_1 NA_NAD IF ((-1* AN_ARGUMENT BARRIER CB LINK NOT 0 INAN_ARGUMENT) OR (1* AN_ARGUMENT BARRIER CB LINK NOT 0 INAN_ARGUMENT)) ;
+
+SELECT:noun_animacy_rule_2 NI_NID IF ((-1* INAN_ARGUMENT BARRIER CB LINK NOT 0 AN_ARGUMENT) OR (1* INAN_ARGUMENT BARRIER CB LINK NOT 0 AN_ARGUMENT)) ;
+
 
 SECTION
 
@@ -206,54 +254,6 @@ REMOVE:vaio_rule_1 (VAIO) IF (NOT (-1* NI_NID BARRIER CB) OR (1* NI_NID BARRIER 
 SELECT:chcnj_if_q (ChCnj) IF (-1* (ADVInter) BARRIER VERB) ;
 # select ChCnj reading if only verb in the sentence
 SELECT:chcnj_if_only_verb (ChCnj) IF (NOT -1* VERB) (NOT 1* VERB) ;
-
-
-### PRONOUNS - Rules to handle ambiguity of pronouns ###
-
-## ANIMACY DISAMBIGUATION
-
-# For now only found demonstrative case with following noun
-SELECT:demonstrative_animacy_rule_1 (PRONDem NA) IF (1 NA_NAD) (NOT 1 NI_NID) ;
-SELECT:demonstrative_animacy_rule_2 (PRONDem NI) IF (1 NI_NID) (NOT 1 NA_NAD) ;
-
-
-### NOUNS - Rules to handle ambiguity of nouns ###
-
-## Through Demonstratives
-
-## Following noun should agree with immediately preceding demontrastive. Performed in careful mode (C), so only disambiguates if the preceding demonstrative is unambiguous.
-
-SELECT:noun_dem_rule_1 NA_NAD + (ProxSg) IF (-1C (PRONDem NA ProxSg)) ;
-
-SELECT:noun_dem_rule_2 NA_NAD + (ProxPl) IF (-1C (PRONDem NA ProxPl)) ;
-
-SELECT:noun_dem_rule_3 NA_NAD + (ObvSg) IF (-1C (PRONDem NA ObvSg)) ;
-
-SELECT:noun_dem_rule_4 NA_NAD + (ObvPl) IF (-1C (PRONDem NA ObvPl)) ;
-
-SELECT:noun_dem_rule_5 NI_NID + (Sg) IF (-1C (PRONDem NI Sg)) ;
-
-SELECT:noun_dem_rule_6 NI_NID + (Pl) IF (-1C (PRONDem NI Pl)) ;
-
-## Through verbal arguments
-
-## NUMBER DISAMBIGUATION
-
-SELECT:noun_number_rule_1 NA_NAD + (ProxSg) IF ((-1* SG_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ SG_PROX_ARGUMENT) OR (1* SG_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ SG_PROX_ARGUMENT))  ;
-
-SELECT:noun_number_rule_2 NA_NAD + (ProxPl) IF ((-1* PL_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ PL_PROX_ARGUMENT) OR (1* PL_PROX_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ PL_PROX_ARGUMENT)) ;
-
-SELECT:noun_number_rule_3 NI_NID + (Sg) IF ((-1* 0SG_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0SG_ARGUMENT) OR (1* 0SG_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0SG_ARGUMENT)) ;
-
-SELECT:noun_number_rule_4 NI_NID + (Pl) IF ((-1* 0PL_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0PL_ARGUMENT) OR (1* 0PL_ARGUMENT BARRIER CB LINK NOT 0 3P_ARGUMENT ∆ 0PL_ARGUMENT)) ;
-
-## ANIMACY DISAMBIGUATION
-
-# Solve NA/NI and NAD/NID ambiguities
-SELECT:noun_animacy_rule_1 NA_NAD IF ((-1* AN_ARGUMENT BARRIER CB LINK NOT 0 INAN_ARGUMENT) OR (1* AN_ARGUMENT BARRIER CB LINK NOT 0 INAN_ARGUMENT)) ;
-
-SELECT:noun_animacy_rule_2 NI_NID IF ((-1* INAN_ARGUMENT BARRIER CB LINK NOT 0 AN_ARGUMENT) OR (1* INAN_ARGUMENT BARRIER CB LINK NOT 0 AN_ARGUMENT)) ;
-
 
 
 ### OTHER - Other (mostly idiosyncratic) ambiguity cases

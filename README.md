@@ -16,6 +16,7 @@ This page is mainly an index to the repository and to the documentation. Linguis
 - [`src/`](./src) – Main modules and helper files  
 - [`tests/`](./tests) – Regression tests for disambiguation
 - [`ud-tools/`](./ud-tools) – Third-party repository with the UD CoNLL-U format validator
+- [`CHANGELOG.md`](./CHANGELOG.md) – Version history of the grammars
 
 
 

@@ -752,6 +752,24 @@ SETPARENT PART IF (NOT p (*)) TO ((-1* VERB) OR (1* VERB)) ; ADD discourse PART 
 SETPARENT (ADVQnt) TO (1 (PRONIndf)); ADD advmod (ADVQnt) IF (p (PRONIndf));
 
 
+### DISAMBIGUATION
+
+SELECT:pl_subj_rule_1 (3PlProxSubj) IF (c COORD_PROX) ;
+SELECT:pl_subj_rule_2 (3PlObvSubj) IF (c NOM_OR_PRON + (has_conj)) ; #Obvs can be coordinated with non-obvs
+SELECT:pl_subj_rule_3 (ExclSubj) IF (c EXCL_PRON + (has_conj)) ;
+SELECT:pl_subj_rule_4 (2PlSubj) IF (c 2PRON + (has_conj)) ;
+SELECT:pl_subj_rule_5 (InclSubj) IF (c INCL_PRON + (has_conj)) ;
+SELECT:pl_subj_rule_6 (0PlSubj) IF (c NOM_OR_PRON + (has_conj)) ;
+
+
+SELECT:pl_obj_rule_1 (3PlProxObj) IF (c COORD_PROX) ;
+SELECT:pl_obj_rule_2 (3PlObvObj) IF (c NOM_OR_PRON + (has_conj)) ; #Obvs can be coordinated with non-obvs
+SELECT:pl_obj_rule_3 (ExclObj) IF (c EXCL_PRON + (has_conj)) ;
+SELECT:pl_obj_rule_4 (2PlObj) IF (c 2PRON + (has_conj)) ;
+SELECT:pl_obj_rule_5 (InclObj) IF (c INCL_PRON + (has_conj)) ;
+SELECT:pl_subj_rule_6 (0PlObj) IF (c NOM_OR_PRON + (has_conj)) ;
+
+
 ### --- CLEANUP + POST-PROCESSING ---
 AFTER-SECTIONS cleanup;
 SUBSTITUTE (has_conj) (*) TARGET (has_conj);

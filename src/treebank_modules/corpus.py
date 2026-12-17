@@ -4,6 +4,7 @@ from itertools import islice
 from typing import List, Union, Optional, Tuple, Iterable, Iterator
 from grammar_modules.disambiguation import (
     DISAMBIGUATION_PATH,
+    REPO_ROOT,
     cg3_process_text,
     tokenize,
 )
@@ -19,6 +20,8 @@ from grammar_modules.fst import (
 )
 import sys
 import re
+import warnings
+from datetime import date
 import rich
 import subprocess
 
@@ -217,6 +220,65 @@ def delete_sentence(corpus_path: Union[str, Path],
     return True
 
 
+# ────────────────────────────────────────────────────────────────
+# Provenance header: records which grammar version produced a treebank.
+# Written once when a treebank file is created; checked when appending.
+# ────────────────────────────────────────────────────────────────
+
+
+def _grammar_version() -> str:
+    """Version string from pyproject.toml (e.g. "v2026.12.1")."""
+    try:
+        text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    except OSError:
+        return "unknown"
+    match = re.search(r'^version\s*=\s*"([^"]+)"', text, flags=re.MULTILINE)
+    return match.group(1) if match else "unknown"
+
+
+def treebank_header(corpus_path: Union[str, Path]) -> str:
+    """
+    Build the provenance header for a treebank file as CoNLL-U comment lines.
+
+    It is written directly above the first sentence (no blank line), so CoNLL-U
+    readers attach it to the first sentence and sentence counting is unaffected.
+    """
+    return (
+        f"# newdoc id = {Path(corpus_path).stem}\n"
+        f"# grammar_version = {_grammar_version()}\n"
+        f"# parsed = {date.today().isoformat()}\n"
+    )
+
+
+def read_treebank_header(conllu_text: str) -> dict[str, str]:
+    """Return the provenance fields at the top of a treebank ({} if there are none)."""
+    fields = {}
+    for line in conllu_text.splitlines():
+        if not line.startswith("#") or re.match(r"#\s*sent_id\s*=", line):
+            break
+        key, sep, value = line[1:].partition("=")
+        if sep:
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def check_treebank_header(corpus_path: Union[str, Path], existing_text: str) -> None:
+    """Warn if a treebank is being appended to with a different grammar version than it was built with."""
+    name = Path(corpus_path).name
+    old_version = read_treebank_header(existing_text).get("grammar_version")
+    new_version = _grammar_version()
+    if old_version is None:
+        warnings.warn(
+            f"{name} has no provenance header; appending sentences parsed with {new_version}.",
+            stacklevel=3,
+        )
+    elif old_version != new_version:
+        warnings.warn(
+            f"{name} was built with {old_version}; appending sentences parsed with {new_version}.",
+            stacklevel=3,
+        )
+
+
 def _batched(iterable: Iterable, batch_size: int) -> Iterator[list]:
     iterator = iter(iterable)
     while batch := list(islice(iterator, batch_size)):
@@ -261,8 +323,13 @@ def build_treebank_from_xml_sentences(
     next_sent_id = max(existing_ids, default=0) + 1
     num_sentences = 0
 
+    if existing_text.strip():
+        check_treebank_header(corpus_path, existing_text)
+
     with corpus_path.open("a", encoding="utf-8") as corpus_file:
-        if existing_text and not existing_text.endswith("\n\n"):
+        if not existing_text.strip():
+            corpus_file.write(treebank_header(corpus_path))
+        elif not existing_text.endswith("\n\n"):
             corpus_file.write("\n\n")
 
         for batch_number, sentence_batch in enumerate(
@@ -331,4 +398,6 @@ __all__ = [
     "visualise_conllu",
     "delete_sentence",
     "build_treebank_from_xml_sentences",
+    "treebank_header",
+    "read_treebank_header",
 ]

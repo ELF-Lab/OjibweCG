@@ -97,7 +97,7 @@ def build_dep_booklet_from_disamb(
     - Runs the dependency CG on each segment (using append_parent_block_as_segments in src.corpus)
     - Writes a CoNLL-U file and grouped HTML booklet (segments grouped by parent_id)
     """
-    from treebank_modules.corpus import append_parent_block_as_segments
+    from treebank_modules.corpus import append_parent_block_as_segments, treebank_header
 
     ensure_usr_local_bin_in_path()
     try_import_spacy()
@@ -106,7 +106,8 @@ def build_dep_booklet_from_disamb(
     if not items:
         raise ValueError(f"No sentences parsed from {source_cg3_file}")
 
-    out_conllu_path.write_text("", encoding="utf-8")
+    # start a fresh file with the provenance header
+    out_conllu_path.write_text(treebank_header(out_conllu_path), encoding="utf-8")
 
     # 1) run dependency grammar per item; collect dep CG3 by sent_id
     dep_runs_by_sid: Dict[str, str] = {}

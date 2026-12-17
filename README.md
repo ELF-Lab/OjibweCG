@@ -26,5 +26,5 @@ This page is mainly an index to the repository and to the documentation. Linguis
 - [`02_usage.md`](documentation/02_usage.md) – installation and running examples  
 - [`03_grammar_modules.md`](documentation/03_grammar_modules.md) – explanation of the 2 CG modules
 - [`04_examples.md`](documentation/04_examples.md) – examples for disambiguation and dependency applications
-- [`05_work_in_progress.md`](documentation/05_work_in_progress.md) – next steps and current limitations of the project
+- [`05_grammar_scope.md`](documentation/05_grammar_scope.md) – curent scope of the grammars
 - [`06_references_and_credits.md`](documentation/06_references_and_credits.md) – summary of references and contributions to the project

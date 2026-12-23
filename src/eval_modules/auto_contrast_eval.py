@@ -250,14 +250,58 @@ def per_contrast_eval_from_paths(ambig_path: Path, gold_path: Path, sys_path: Pa
 
     rows = []
     for label, n in counts.most_common():
+        tp = contains[label]
+        fp = kept_sum[label] - tp
+        fn = n - tp
+
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision + recall else 0.0
+        )
+
         rows.append({
             "Contrast": label,
             "n": n,
-            "Exact": int(exact[label]),
-            "Fail": int(n - exact[label]),
-            "Exact%": 100 * (exact[label]/n),
-            "ContainsGold%": 100 * (contains[label]/n),
-            "Avg sys kept": kept_sum[label]/n,
+            "TP": tp,
+            "FP": fp,
+            "FN": fn,
+            "Exact": exact[label],
+            "Fail": n - exact[label],
+            "Exact%": 100 * exact[label] / n,
+            "Precision%": 100 * precision,
+            "Recall%": 100 * recall,
+            "F1%": 100 * f1,
+            "Avg sys kept": kept_sum[label] / n,
             "Examples": examples[label],
         })
-    return pd.DataFrame(rows)
+
+    df = pd.DataFrame(rows)
+
+    tp = df["TP"].sum()
+    fp = df["FP"].sum()
+    fn = df["FN"].sum()
+
+    micro = {
+        "Contrast": "Micro-average",
+        "n": df["n"].sum(),
+        "Precision%": 100 * tp / (tp + fp),
+        "Recall%": 100 * tp / (tp + fn),
+        "F1%": 100 * 2 * tp / (2 * tp + fp + fn),
+        "Exact%": 100 * df["Exact"].sum() / df["n"].sum(),
+    }
+
+    macro = {
+        "Contrast": "Macro-average",
+        "n": df["n"].sum(),
+        "Precision%": df["Precision%"].mean(),
+        "Recall%": df["Recall%"].mean(),
+        "F1%": df["F1%"].mean(),
+        "Exact%": df["Exact%"].mean(),
+    }
+
+    return pd.concat(
+        [df, pd.DataFrame([micro, macro])],
+        ignore_index=True
+    )

@@ -117,7 +117,6 @@ def build_eval_sample(
 
 def write_eval_artifacts(
     rows: List[OPDRow],
-    fst_binary: Path,
     outdir: Path,
     filename: str,
     write_tsv: bool = False,
@@ -125,7 +124,7 @@ def write_eval_artifacts(
 ) -> None:
     """CG3 for the full set, and optionally TSV and a 100-sample subset."""
     outdir.mkdir(parents=True, exist_ok=True)
-    fst = load_fst_parser(str(fst_binary))
+    fst = load_fst_parser()
 
     # cg3
     cg3_name = filename + ".txt"

@@ -14,14 +14,13 @@ def write_sys_from_tsv(
     tsv_path: Path,
     out_path: Path,
     cg3_grammar: Path,
-    fst_path: Path,
     text_col: str = "Ojibwe",
     id_col: Optional[str] = None,
     eng_col: Optional[str] = "English",
     speaker_col: Optional[str] = "Speaker",
 ):
     # Load FST once
-    fst = load_fst_parser(str(fst_path))
+    fst = load_fst_parser()
 
     rows_out = []
     with tsv_path.open("r", encoding="utf-8") as f:
